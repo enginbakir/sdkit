@@ -28,7 +28,7 @@ README.md ->
 .sdkit/verify.d/30-openapi.sh.example
 == [codex] 
 .agents/skills/generate-design/SKILL.md
-.agents/skills/generate-design/references/process-model.md
+.agents/skills/generate-design/references/pages-model.md
 .agents/skills/generate-specs/SKILL.md
 .agents/skills/generate-specs/references/business-requirements.md
 .agents/skills/generate-specs/references/generate.md
@@ -63,7 +63,7 @@ README.md ->
 .codex/agents/developer.toml
 .codex/agents/devsecops.toml
 .codex/agents/engineer.toml
-.codex/agents/flow-modeler.toml
+.codex/agents/page-modeler.toml
 .codex/agents/prespec-gaps.toml
 .codex/agents/requirements-writer.toml
 .codex/agents/reviewer.toml

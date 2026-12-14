@@ -2,12 +2,12 @@ package main
 
 // sdkit design: the deterministic half of generate-design.
 //
-//	sdkit design acs <id>                          the spec's active acceptance criteria (what the process must account for)
+//	sdkit design acs <id>                          the spec's active acceptance criteria (what the pages must account for)
 //	sdkit design check <id> [--model F]            check a model file against the spec, or (no --model) the built designs/<id>/
-//	sdkit design build <id> [--model F]            check the model, then write designs/<id>/ (process.json, process.bpmn, process.md, design.meta.json)
+//	sdkit design build <id> [--model F]            check the model, then write designs/<id>/ (pages.json, process.md, design.meta.json)
 //	sdkit design publish <id> --title T --body-file F   branch design/<id> from the base, commit designs/<id>/ only, push, open the PR
 //
-// The model draft is <project-dir>/work/design/<id>/process.json (the flow-modeler writes it there; the phase guard allows that
+// The model draft is <project-dir>/work/design/<id>/pages.json (the page-modeler writes it there; the phase guard allows that
 // directory), and the spec is read from <specs-dir>/<id>/, which must exist: the design is made from a spec, never before it.
 // Exit: 0 ok, 1 a check failed or a step was refused, 2 usage.
 
@@ -113,7 +113,7 @@ func runDesign(args []string) int {
 		return report(ps)
 	case "build":
 		if model == "" {
-			model = filepath.Join(p.Dir(), "work", "design", id, "process.json")
+			model = filepath.Join(p.Dir(), "work", "design", id, "pages.json")
 		}
 		m, raw, err := design.Load(model)
 		if err != nil {
@@ -126,7 +126,7 @@ func runDesign(args []string) int {
 		if err := design.Write(outDir, design.Render(m, raw, sp)); err != nil {
 			return fail("cannot write %s: %v", outRel, err)
 		}
-		fmt.Printf("design: wrote %s (process.json, process.bpmn, process.md, design.meta.json) from spec v%s\n", outRel, sp.Version)
+		fmt.Printf("design: wrote %s (pages.json, process.md, design.meta.json) from spec v%s\n", outRel, sp.Version)
 		return cli.ExitOK
 	case "publish":
 		if title == "" || body == "" {

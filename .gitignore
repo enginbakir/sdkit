@@ -6,6 +6,7 @@ bench/history.jsonl
 .sdkit/work/
 .sdkit/.sdd/
 .sdkit/.test-cache/
+.sdkit/.verify-cache/
 *.bak
 *.tmp
 .env

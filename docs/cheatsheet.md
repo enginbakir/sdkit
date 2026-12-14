@@ -11,7 +11,7 @@ For details see [guide.md](guide.md).
                                             # on Codex invoke it as: $spec-driven-dev
 /scaffold-doctor                            # is the install sound?
 /generate-specs <pre-spec>                  # analyst env: pre-spec -> reviewed spec PR
-/generate-design <id>                       # analyst env: spec -> BPMN process flow for the designer (asked at the end of generate-specs when the feature has a UI)
+/generate-design <id>                       # analyst env: spec -> pages and screen flow for the designer (asked at the end of generate-specs when the feature has a UI)
 /update-specs <id>                          # analyst env: change a spec (after approval: a change under specs/<id>/changes/), or answer a change request
 /merge-specs <id>                           # analyst env: merge sibling changes into the next revision
 /generate-tasks <id> --sha <SHA>            # analyst env: approved spec -> Jira subtasks
@@ -44,7 +44,7 @@ The analyst proposes the label, **you confirm it**. Ticket priority does not set
 ## Roles
 
 `orchestrator` (main session) · `analyst` is anything missing? · `scout` cheap lookup · `engineer` design and test strategy · `developer` code · `test-writer` tests ·
-`flow-modeler` process model of a spec · `requirements-writer` business-requirements.md (analyst env) · `devsecops` pipeline/infrastructure · `reviewer` / `security-auditor` / `spec-reviewer` (spec documents) / `verifier` independent and read-only (`verifier-deep` at `high` risk, strong tier). The implementer never verifies.
+`page-modeler` pages of a spec · `requirements-writer` business-requirements.md (analyst env) · `devsecops` pipeline/infrastructure · `reviewer` / `security-auditor` / `spec-reviewer` (spec documents) / `verifier` independent and read-only (`verifier-deep` at `high` risk, strong tier). The implementer never verifies.
 Roles do not call each other; if a lookup is needed they write `NEEDS-LOOKUP:` and the orchestrator runs `scout`.
 
 ## Hosts and stacks

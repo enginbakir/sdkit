@@ -58,7 +58,7 @@ git hooks in `adapters/git/` everywhere else.
 | `security-auditor` | read-only | standard | Attack-oriented review of a diff |
 | `verifier` | read-only | standard | Independent Definition-of-Done gate |
 | `requirements-writer` | docs | standard | Writes and refreshes `specs/<id>/business-requirements.md`, a derived view of the spec for developers, analysts, customers and PMs; that one file only; analyst environment |
-| `flow-modeler` | docs | standard | Models a published spec as a process (lanes, steps, decisions, screen candidates) for `sdkit design build`; its one model file only; analyst environment |
+| `page-modeler` | docs | standard | Lists the pages of a published spec (elements, what each does, where it leads) for `sdkit design build`; its one model file only; analyst environment |
 | `prespec-gaps` | read-only | light | Scans a pre-spec before the draft and classes every open point as decision, fact or default (`sdkit prespec gaps`); analyst environment |
 | `spec-reviewer` | read-only | standard | Independent review of a spec document (PRD, feature spec, ADR) against a `review.d/` checklist; analyst environment |
 
