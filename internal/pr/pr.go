@@ -49,7 +49,7 @@ func Detect(origin, ghHost, glHost string) (string, error) {
 	switch {
 	case has(origin, "github.com"):
 		return "github", nil
-	case has(origin, "bitbucket.org"):
+	case isBitbucket(originHost(origin)):
 		return "bitbucket", nil
 	case strings.Contains(origin, "gitlab."):
 		return "gitlab", nil
@@ -59,6 +59,29 @@ func Detect(origin, ghHost, glHost string) (string, error) {
 		return "gitlab", nil
 	}
 	return "", fail(2, "PR_HOST=auto: cannot tell the host from origin '%s'; set PR_HOST to bitbucket, github or gitlab", origin)
+}
+
+// originHost is the host name of a remote URL: https://[user@]host/..., ssh://[user@]host[:port]/... or scp-style [user@]host:path.
+func originHost(origin string) string {
+	o := strings.TrimSpace(origin)
+	if i := strings.Index(o, "://"); i >= 0 {
+		o = o[i+3:]
+		o = o[:strings.IndexAny(o+"/", "/")]
+	} else {
+		o = o[:strings.IndexAny(o+":", ":")]
+	}
+	if i := strings.LastIndex(o, "@"); i >= 0 {
+		o = o[i+1:]
+	}
+	if i := strings.Index(o, ":"); i >= 0 {
+		o = o[:i]
+	}
+	return strings.ToLower(o)
+}
+
+// isBitbucket: Bitbucket Cloud serves git over SSH from ssh.bitbucket.org as well as bitbucket.org.
+func isBitbucket(host string) bool {
+	return host == "bitbucket.org" || strings.HasSuffix(host, ".bitbucket.org")
 }
 
 // ResolveHost applies PR_HOST (default bitbucket, auto detects).
@@ -87,8 +110,8 @@ func (r *Request) ResolveHost() (string, error) {
 
 var reCreds = regexp.MustCompile(`^https://([^@/]+:[^@/]+)@bitbucket\.org/`)
 
-// reRepo takes https, scp-style ssh (git@bitbucket.org:ws/repo.git) and ssh:// origins; group 1 is workspace/repo.
-var reRepo = regexp.MustCompile(`^(?:https://(?:[^@/]+@)?bitbucket\.org/|ssh://(?:[^@/]+@)?bitbucket\.org(?::\d+)?/|[^@/:]+@bitbucket\.org:/?)([^/]+/[^/]+?)(?:\.git)?/?$`)
+// reRepo takes https, scp-style ssh (git@bitbucket.org:ws/repo.git, also git@ssh.bitbucket.org:...) and ssh:// origins; group 1 is workspace/repo.
+var reRepo = regexp.MustCompile(`^(?:https://(?:[^@/]+@)?(?:[^@/:]+\.)?bitbucket\.org/|ssh://(?:[^@/]+@)?(?:[^@/:]+\.)?bitbucket\.org(?::\d+)?/|[^@/:]+@(?:[^@/:]+\.)?bitbucket\.org:/?)([^/]+/[^/]+?)(?:\.git)?/?$`)
 
 // Run performs the request and returns the process exit code of the equivalent command.
 func (r *Request) Run(ctx context.Context) error {

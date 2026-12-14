@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 
 	"github.com/wecii/sdkit/internal/cli"
+	"github.com/wecii/sdkit/internal/envfile"
 	"github.com/wecii/sdkit/internal/gitx"
 	"github.com/wecii/sdkit/internal/pr"
 	"github.com/wecii/sdkit/internal/project"
@@ -107,13 +108,8 @@ func runPR(args []string) int {
 		fmt.Fprintf(os.Stderr, "cannot enter %s\n", dir)
 		return cli.ExitUsage
 	}
-	s, _, _ := project.Load(top)
-	r.Dir, r.Getenv = top, func(k string) string {
-		if v := os.Getenv(k); v != "" || secret(k) {
-			return v
-		}
-		return s.String(k)
-	}
+	s, p, _ := project.Load(top)
+	r.Dir, r.Getenv = top, prGetenv(s, filepath.Join(p.Dir(), "sdkit.local.env"))
 	r.Host = r.Getenv("PR_HOST")
 	if v, ok := s.Raw("PR_HOST"); r.Host == "" && ok {
 		r.Host = v
@@ -152,6 +148,23 @@ func runPR(args []string) int {
 }
 
 // secret keys are read from the environment only, never from sdkit.env.
+// prGetenv resolves a setting: the environment first, then (for the Bitbucket secrets) only the personal local file,
+// never the committed sdkit.env; every other key comes from the merged settings.
+func prGetenv(s *envfile.Settings, localFile string) func(string) string {
+	personal := envfile.New()
+	personal.Quiet = true // project.Load already reported bad lines
+	_ = personal.LoadFile(localFile)
+	return func(k string) string {
+		if v := os.Getenv(k); v != "" {
+			return v
+		}
+		if secret(k) {
+			return personal.String(k)
+		}
+		return s.String(k)
+	}
+}
+
 func secret(k string) bool { return k == "BITBUCKET_TOKEN" || k == "BITBUCKET_EMAIL" }
 
 // prTool finds a helper of `pr check`: a script of the project's kit, else a sdkit command of that name.
