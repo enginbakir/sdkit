@@ -6,7 +6,7 @@
 
 **Make your coding agent follow a real engineering process, enforced by code instead of left to its good intentions.**
 
-![Version 3.0.3](https://img.shields.io/badge/version-3.0.3-blue)
+![Version 3.1.0](https://img.shields.io/badge/version-3.1.0-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-supported-informational)
 ![Codex](https://img.shields.io/badge/Codex-supported-informational)
@@ -354,7 +354,7 @@ Nine skills and fourteen roles ship in this version.
 | `reviewer`, `security-auditor` | Required at high (security-auditor also for pipeline/infra). Read-only |
 | `spec-reviewer` | Analyst environment: reviews a PRD, ADR or feature spec against a rubric. Read-only |
 | `requirements-writer` | Analyst environment: writes and refreshes `business-requirements.md`, a derived view of the spec that developers, analysts, customers and PMs can all read. Edits that one file only |
-| `flow-modeler` | Analyst environment: models a published spec as lanes, steps and decisions (the input of `sdkit design build`, which makes the BPMN 2.0 file) so a designer gets a first picture before the real UI design. Edits its one model file only |
+| `page-modeler` | Analyst environment: lists the pages of a published spec (what is on each, what each element does, where a person goes next) as the input of `sdkit design build`, so a designer gets a first picture of the screens before the real UI design. Edits its one model file only |
 | `prespec-gaps` | Analyst environment: scans a pre-spec before any draft and lists every open point as decision, fact or default, so the analyst answers once. Read-only, light tier |
 
 ### Skills
@@ -363,7 +363,7 @@ Nine skills and fourteen roles ship in this version.
 |---|---|
 | `spec-driven-dev` | Run a task through the whole workflow above (the driver; it writes no spec and uses no OpenSpec skill) |
 | `generate-specs` | Analyst: turn a pre-spec into reviewed specs, an OpenSpec change and one PR |
-| `generate-design` | Analyst: after a spec exists, make a BPMN 2.0 process flow (with a Mermaid twin for the PR) as orientation for the designer; offered at the end of `generate-specs` when the feature has a UI, and opened as its own PR so the spec is untouched |
+| `generate-design` | Analyst: after a spec exists, list the pages of the feature, what is on each and how a person moves between them (`pages.json` and a Markdown screen flow) as orientation for the designer; offered at the end of `generate-specs` when the feature has a UI, and kept out of `specs/<id>/` so the spec's hash and review are untouched |
 | `update-specs` | Analyst: change a published spec after edits or Tech Lead change requests (after approval: write a change under `specs/<id>/changes/`) |
 | `merge-specs` | Analyst: merge sibling spec changes into the next revision (semantic merge, a person decides conflicts) |
 | `generate-tasks` | Analyst: split an approved spec into Jira subtasks |

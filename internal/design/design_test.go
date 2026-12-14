@@ -1,23 +1,21 @@
 package design
 
 import (
-	"encoding/xml"
 	"strings"
 	"testing"
 )
 
 func okModel() *Model {
-	return &Model{Spec: "login", Title: "Login", Lanes: []Lane{{"user", "User"}, {"sys", "System"}},
-		Nodes: []Node{
-			{ID: "s", Type: Start, Lane: "user", Name: "Opens the page"},
-			{ID: "form", Type: UserTask, Lane: "user", Name: "Fills the form", Doc: "login form", ACs: []string{"AC-login-1"}},
-			{ID: "chk", Type: ServiceTask, Lane: "sys", Name: "Checks credentials"},
-			{ID: "gw", Type: Xor, Lane: "sys", Name: "Valid?"},
-			{ID: "err", Type: UserTask, Lane: "user", Name: "Sees the error", Doc: "error above the form", ACs: []string{"AC-login-2"}},
-			{ID: "e", Type: End, Lane: "user", Name: "Signed in"},
-		},
-		Flows: []Flow{{"s", "form", ""}, {"form", "chk", ""}, {"chk", "gw", ""}, {"gw", "e", "yes"}, {"gw", "err", "no"}, {"err", "form", ""}},
-		NoUI:  []string{"AC-login-3"}}
+	return &Model{Spec: "login", Title: "Login", Start: "login", Pages: []Page{
+		{ID: "login", Name: "Login page", Purpose: "The person signs in", ACs: []string{"AC-login-1"}, Elements: []Element{
+			{ID: "email", Type: TextField, Label: "E-mail"},
+			{ID: "password", Type: PasswordField, Label: "Password"},
+			{ID: "submit", Type: Button, Label: "Sign in", Action: "Sends the details", Result: "Home page, or an error above the form", To: "home", ACs: []string{"AC-login-2"}},
+			{ID: "forgot", Type: Link, Label: "Forgot password", To: "reset"}}},
+		{ID: "home", Name: "Home", Purpose: "The person lands here", Elements: []Element{{ID: "hello", Type: Message, Label: "Welcome"}}},
+		{ID: "reset", Name: "Reset", Purpose: "The person asks for a link", Elements: []Element{
+			{ID: "send", Type: Button, Label: "Send link", Action: "Sends the link", Result: "A confirmation message", To: "login"}}}},
+		NoUI: []string{"AC-login-3"}}
 }
 
 var spec = Spec{ID: "login", Version: "0.1", Hash: "h", ACs: []string{"AC-login-1", "AC-login-2", "AC-login-3"}, Withdrawn: []string{"AC-login-4"}}
@@ -28,23 +26,25 @@ func TestCheck(t *testing.T) {
 		mut  func(*Model)
 		want string // "" = no problem
 	}{
-		{"valid, with a loop back", func(m *Model) {}, ""},
+		{"valid, with a way back", func(m *Model) {}, ""},
 		{"AC not accounted for", func(m *Model) { m.NoUI = nil }, "AC-login-3"},
-		{"AC on a node and in noUI", func(m *Model) { m.NoUI = append(m.NoUI, "AC-login-1") }, "both on a node and in noUI"},
-		{"AC the spec does not define", func(m *Model) { m.Nodes[1].ACs = []string{"AC-login-1", "AC-login-9"} }, "does not define"},
+		{"AC on a page and in noUI", func(m *Model) { m.NoUI = append(m.NoUI, "AC-login-1") }, "both on a page and in noUI"},
+		{"AC the spec does not define", func(m *Model) { m.Pages[0].ACs = []string{"AC-login-9"} }, "does not define"},
 		{"withdrawn AC cited", func(m *Model) { m.NoUI = append(m.NoUI, "AC-login-4") }, "withdrew"},
-		{"userTask without doc", func(m *Model) { m.Nodes[1].Doc = "" }, "no doc"},
-		{"userTask without AC", func(m *Model) { m.Nodes[1].ACs = nil; m.NoUI = append(m.NoUI, "AC-login-1") }, "names no acceptance"},
-		{"decision flow without label", func(m *Model) { m.Flows[3].Label = "" }, "without a label"},
-		{"island not reached from a start", func(m *Model) {
-			m.Nodes = append(m.Nodes, Node{ID: "p", Type: ServiceTask, Lane: "sys", Name: "p"}, Node{ID: "q", Type: ServiceTask, Lane: "sys", Name: "q"})
-			m.Flows = append(m.Flows, Flow{"p", "q", ""}, Flow{"q", "p", ""})
-		}, "cannot be reached"},
-		{"flow to nowhere", func(m *Model) { m.Flows[0].To = "zz" }, "not defined"},
-		{"end with outgoing flow", func(m *Model) { m.Flows = append(m.Flows, Flow{"e", "form", ""}) }, "end \"e\" has an outgoing"},
-		{"id clashing with the output's own", func(m *Model) { m.Nodes[2].ID = "Lane_x"; m.Flows[1].To, m.Flows[2].From = "Lane_x", "Lane_x" }, "own elements"},
+		{"button without an action", func(m *Model) { m.Pages[0].Elements[2].Action = "" }, "needs an action"},
+		{"button without a result", func(m *Model) { m.Pages[0].Elements[2].Result = "" }, "needs an action"},
+		{"link without a destination", func(m *Model) { m.Pages[0].Elements[3].To = "" }, "has no to"},
+		{"leads to a page that is not there", func(m *Model) { m.Pages[0].Elements[2].To = "nowhere" }, "not a page"},
+		{"leads to its own page", func(m *Model) { m.Pages[0].Elements[2].To = "login" }, "own page"},
+		{"a field that leads somewhere", func(m *Model) { m.Pages[0].Elements[0].To = "home" }, "only a button or a link"},
+		{"page nobody can reach", func(m *Model) { m.Pages[0].Elements[3].To = "home" }, "cannot be reached"},
+		{"start that is not a page", func(m *Model) { m.Start = "zz" }, "not a page"},
+		{"page without elements", func(m *Model) { m.Pages[1].Elements = nil }, "no elements"},
+		{"page without a purpose", func(m *Model) { m.Pages[1].Purpose = "" }, "no purpose"},
+		{"unknown element type", func(m *Model) { m.Pages[0].Elements[0].Type = "input" }, "has type"},
+		{"element without a label", func(m *Model) { m.Pages[0].Elements[0].Label = "" }, "no label"},
+		{"same element id twice on a page", func(m *Model) { m.Pages[0].Elements[1].ID = "email" }, "defined twice"},
 		{"wrong spec", func(m *Model) { m.Spec = "other" }, "expected"},
-		{"unknown node type", func(m *Model) { m.Nodes[2].Type = "task" }, "has type"},
 	} {
 		m := okModel()
 		c.mut(m)
@@ -58,27 +58,28 @@ func TestCheck(t *testing.T) {
 	}
 }
 
-// The layout must not put two nodes on one spot, and the BPMN must be well-formed XML with a shape per node.
-func TestBPMNLayout(t *testing.T) {
+// The Markdown is only pages and what a person does: every transition is an arrow, the start page is marked, there are no actors, and
+// the output does not change from one render to the next.
+func TestMarkdown(t *testing.T) {
 	m := okModel()
-	m.Nodes = append(m.Nodes, Node{ID: "e2", Type: End, Lane: "user", Name: "Gives up"})
-	m.Flows = append(m.Flows, Flow{"err", "e2", ""})
-	l := place(m)
-	for a, ba := range l.nodes {
-		for b, bb := range l.nodes {
-			if a < b && ba.x < bb.x+bb.w && bb.x < ba.x+ba.w && ba.y < bb.y+bb.h && bb.y < ba.y+ba.h {
-				t.Errorf("%s and %s overlap: %v %v", a, b, ba, bb)
-			}
+	md := string(Markdown(m, "0.1"))
+	for _, want := range []string{
+		"```mermaid\nflowchart LR",
+		`p_login(["Login page"])`,
+		`p_login -->|"Sign in"| p_home`,
+		`p_login -->|"Forgot password"| p_reset`,
+		`p_reset -->|"Send link"| p_login`,
+		"| Sign in | button | Sends the details | Home page, or an error above the form | Home | AC-login-2 |",
+		"Acceptance criteria with no visible result: AC-login-3.",
+	} {
+		if !strings.Contains(md, want) {
+			t.Errorf("missing %q in:\n%s", want, md)
 		}
 	}
-	x := BPMN(m)
-	if err := xml.Unmarshal(x, new(struct{})); err != nil {
-		t.Fatalf("not well-formed: %v", err)
+	if strings.Contains(strings.ToLower(md), "system") || strings.Contains(strings.ToLower(md), "lane") {
+		t.Error("the screen flow shows pages and the person's moves, not a system or a lane")
 	}
-	if n := strings.Count(string(x), "<bpmndi:BPMNShape"); n != 1+len(m.Lanes)+len(m.Nodes) {
-		t.Errorf("%d shapes", n)
-	}
-	if string(x) != string(BPMN(m)) {
+	if md != string(Markdown(m, "0.1")) {
 		t.Error("output is not deterministic")
 	}
 }

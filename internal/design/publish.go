@@ -75,7 +75,7 @@ func Publish(o PublishOptions) error {
 		return die("git add failed")
 	}
 	if !ok("diff", "--cached", "--quiet", "--", o.Rel) {
-		if !ok("commit", "-q", "-m", fmt.Sprintf("docs(design): %s process flow", o.ID), "--", o.Rel) {
+		if !ok("commit", "-q", "-m", fmt.Sprintf("docs(design): %s pages and screen flow", o.ID), "--", o.Rel) {
 			return die("commit failed")
 		}
 	}

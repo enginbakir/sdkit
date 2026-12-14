@@ -92,7 +92,7 @@ func Actions(state string, openChange bool) []ActionItem {
 		return []ActionItem{
 			{"update-specs", "Spec'i güncelle", "Tech Lead'in PR yorumlarını okur ve/veya sizden ne değişeceğini sorar; ilgili yerleri düzeltir, review eder, aynı PR'ı günceller.", true},
 			{"update-manual", "Elle düzelttim, devam et", "Dosyaları kendiniz düzelttiyseniz: farkı esas alır, review eder, PR'ı günceller.", false},
-			{"generate-design", "Tasarım üret", "Spec'ten BPMN süreç akışı üretir ve aynı PR'a ekler.", false},
+			{"generate-design", "Tasarım üret", "Spec'ten sayfaları ve ekran geçişlerini çıkarır ve aynı PR'a ekler.", false},
 		}
 	case spec.StateApproved:
 		a := []ActionItem{
@@ -103,7 +103,7 @@ func Actions(state string, openChange bool) []ActionItem {
 			a = append(a, ActionItem{"update-manual", "Elle düzelttim, devam et", "Açık değişikliğin farkını esas alır, review eder, PR açar.", false})
 		}
 		return append(a,
-			ActionItem{"generate-design", "Tasarım üret", "Onaylı spec'ten BPMN süreç akışı üretir.", false},
+			ActionItem{"generate-design", "Tasarım üret", "Onaylı spec'ten sayfaları ve ekran geçişlerini çıkarır.", false},
 			ActionItem{"generate-tasks", "Task üret", "Onaylı sürümden Jira task'ları üretir.", false},
 			ActionItem{"merge-specs", "Birleştir", "Aynı sürüm üzerinde yazılmış değişiklikleri tek revizyonda birleştirir.", false})
 	}

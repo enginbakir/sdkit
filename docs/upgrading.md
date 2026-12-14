@@ -23,6 +23,12 @@ To see whether you are up to date: `<project-dir>/.scaffold-version` is the kit 
 
 There is no `<kit>/bin/upgrade.sh` any more: the kit is one binary and a checkout of it is not needed.
 
+## 3.0.3 -> 3.1.0: generate-design lists pages, not a BPMN flow
+
+`generate-design` no longer makes a BPMN file. The designer gets `designs/<id>/pages.json` (the elements on each screen and where they lead) and `process.md` (a simple screen flow and a table per page, no system lane). The `flow-modeler` role is now `page-modeler`.
+
+Manual step, only if a spec already has `designs/<id>/process.json` and `process.bpmn`: run `generate-design` for it again. `sdkit design check` reports the old layout, and `sdkit design build` removes the old files. Then `sdkit upgrade` in each repo picks up the renamed role.
+
 ## 3.0.1 -> 3.0.2: a management page in the VS Code extension
 
 No manual step. The extension's middle page is now a place to work from, not only to watch: the specs as cards, a spec's page with its flow, the actions its stage allows and its files, and the run with a stepper, a status card, and a second tab with the agent's whole conversation (reasoning, every tool call and its output, folded). A run can be stopped and continued (or restarted fresh) from the page. "Spec'i güncelle" asks what to change (or takes the edited files / the PR comments when left empty), and works before the PR as well as after it; before the spec goes to the Tech Lead, `generate-specs` now asks once whether to send it, edit it first or have the agent change it. The design question is its own, visible last step (`Step n/10`), and "Tasarım üret" is a button on a spec. `sdkit ext run` takes `--note <text>`. Use this `sdkit` with this extension (`brew upgrade sdkit`). Also in: `tasks.md` split by role and Jira tasks drafted from it, and `business-requirements.md` ([guide.md](guide.md)).
