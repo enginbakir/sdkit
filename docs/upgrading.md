@@ -23,6 +23,17 @@ To see whether you are up to date: `<project-dir>/.scaffold-version` is the kit 
 
 There is no `<kit>/bin/upgrade.sh` any more: the kit is one binary and a checkout of it is not needed.
 
+## 3.2.0 -> 3.2.1: a verifier verdict is no longer lost
+
+No manual step. Fixes for `sdkit sdd advance verified` refusing with `no-verdict` after a verifier returned PASS:
+
+- **Background agents.** A subagent that ends with the `SubagentHandback` tool has its answer in the call's `message`, not in a text part, and the host may leave `last_assistant_message` empty. The `record-verdict` hook now reads that message from the agent transcript, so the verdict is recorded.
+- **No silent drops.** An empty answer from a verifier, reviewer or security-auditor, and a verdict-like answer from an agent whose type the host did not give, now produce a message instead of exiting silently. An empty `agent_type` falls back to the `agent-<id>.meta.json` beside the transcript.
+- **Clearer refusal.** `no-verdict` says whether any verdict reached sdkit and, if one did, why it was refused.
+- **Duplicate wiring.** `sdkit doctor` warns when `sdkit hook SubagentStop` is registered more than once (the plugin plus `~/.claude/settings.json` or the project settings): every guard then runs twice. Remove the extra registration. A repeated `agent.end` for the same agent is no longer written, and its duration counts only the conversation's own lines (it could read 16 h).
+
+If a task is stuck in `green` on 3.1.1: update, then run the verifier again on the same diff.
+
 ## 3.1.0 -> 3.1.1: `sdkit pr` and `ssh.bitbucket.org`, token from `sdkit.local.env`
 
 No manual step. Two fixes in `sdkit pr`:
