@@ -31,9 +31,10 @@ type Env struct {
 	SpecPath string // directory of the specs, default "specs"
 	Approve  func(id, sha string) bool
 	Validate func(text string) (string, bool)
-	Plan     PlanCfg // size rules for plan-check
-	Project  string  // text of project.md (the risk rubric)
-	Lang     string  // ANALYST_LANGUAGE: the language of the labels in a Jira description (tr, en)
+	Plan     PlanCfg                            // size rules for plan-check
+	Existing func(parent string) (string, bool) // sdkit jira list PARENT: the tasks Jira has, as JSON
+	Project  string                             // text of project.md (the risk rubric)
+	Lang     string                             // ANALYST_LANGUAGE: the language of the labels in a Jira description (tr, en)
 	Stdin    io.Reader
 	Out, Err io.Writer
 }
@@ -45,7 +46,7 @@ type runner struct {
 
 var sha40 = regexp.MustCompile(`^[0-9a-f]{40}$`)
 
-const usage = "usage: sdkit tasks acs|changes|roles|outline|trace|cycles|ids|order|plan-check|regroup|render|report <tasks.json> ..."
+const usage = "usage: sdkit tasks acs|changes|roles|outline|trace|cycles|ids|order|plan-check|regroup|replan|render|report <tasks.json> ..."
 
 // Run executes `sdkit tasks <verb> <tasks.json> ...` and returns the exit code.
 func Run(env Env, args []string) int {
@@ -71,7 +72,7 @@ func Run(env Env, args []string) int {
 		return die(exitUsage, "%v", err)
 	}
 	d := r.doc
-	if !strings.Contains(" acs changes roles outline trace cycles ids order plan-check regroup render report ", " "+verb+" ") {
+	if !strings.Contains(" acs changes roles outline trace cycles ids order plan-check regroup replan render report ", " "+verb+" ") {
 		return die(exitUsage, "unknown verb %s", verb)
 	}
 	if verb != "cycles" && verb != "regroup" {
@@ -229,6 +230,8 @@ func Run(env Env, args []string) int {
 			fmt.Fprintln(r.Out, "plan-check: ok")
 		}
 		return code
+	case "replan":
+		return r.replan(rest)
 	case "render":
 		return r.render(rest)
 	case "report":

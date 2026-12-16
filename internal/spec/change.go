@@ -764,7 +764,7 @@ func Validate(changeDir, baseDir string) ([]string, error) {
 	_, ok = str("title")
 	bad(ok, "title is missing")
 	k, _ := str("kind")
-	bad(k == "fix" || k == "feature", "kind must be fix or feature")
+	bad(k == "fix" || k == "feature" || k == "refine", "kind must be fix, feature or refine")
 	l, _ := str("label")
 	bad(labelRe.MatchString(l), "label must look like 1.1")
 	st, _ := str("status")
@@ -825,6 +825,10 @@ func Validate(changeDir, baseDir string) ([]string, error) {
 			return nil, fmt.Errorf("cannot read the delta of %s or the base %s", changeDir, baseDir)
 		}
 		probs = append(probs, f.Problems...)
+		// a refinement adds detail and technical decisions; it never changes what an AC says
+		if k == "refine" && len(f.Touches) > 0 {
+			probs = append(probs, fmt.Sprintf("a refine change must not touch ACs (it touches %s): use --kind fix or feature", strings.Join(f.Touches, ", ")))
+		}
 		have := append([]string{}, strList(field(ps, "touches"))...)
 		sort.Strings(have)
 		bad(strings.Join(have, ",") == strings.Join(f.Touches, ","), fmt.Sprintf("touches in change.json (%s) differ from the delta (%s)", strings.Join(have, ","), strings.Join(f.Touches, ",")))

@@ -162,7 +162,10 @@ func (c *Config) Get(key string) (map[string]any, error) {
 }
 
 // Search runs a JQL query (id and labels only).
-func (c *Config) Search(jql string) (map[string]any, error) {
+func (c *Config) Search(jql string) (map[string]any, error) { return c.SearchN(jql, 10) }
+
+// SearchN is Search with a result limit.
+func (c *Config) SearchN(jql string, n int) (map[string]any, error) {
 	p := c.SearchPath
 	if p == "" {
 		p = "search"
@@ -170,7 +173,7 @@ func (c *Config) Search(jql string) (map[string]any, error) {
 			p = "search/jql"
 		}
 	}
-	return c.obj("POST", p, map[string]any{"jql": jql, "fields": []string{"summary", "labels", "status"}, "maxResults": 10})
+	return c.obj("POST", p, map[string]any{"jql": jql, "fields": []string{"summary", "labels", "status"}, "maxResults": n})
 }
 
 // Create makes an issue and returns its key.

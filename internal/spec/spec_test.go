@@ -93,7 +93,7 @@ func TestNext(t *testing.T) {
 	if s := step(); s.Human || !strings.Contains(s.Action, "lint error") {
 		t.Fatalf("mechanical errors are fixed before any reviewer runs: %+v", s)
 	}
-	w(".sdkit/work/spec-draft/x/prd.md", "#### Scenario: AC-X-1\n")
+	w(".sdkit/work/spec-draft/x/prd.md", "#### Scenario: AC-X-1\n## Technical impact\n- data: none\n- api: none\n- events: none\n- existing: no\n- security: none\n- rollout: none\n")
 	if s := step(); s.Human || !strings.Contains(s.Action, "review round") || s.State != StateDraft {
 		t.Fatalf("%+v", s)
 	}

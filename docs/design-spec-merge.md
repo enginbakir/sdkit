@@ -44,7 +44,7 @@ specs/LOGIN/                         the base (living spec)
 
 ```json
 {
-  "slug": "apple-private-email", "title": "...", "kind": "fix|feature",
+  "slug": "apple-private-email", "title": "...", "kind": "fix|feature|refine",
   "label": "1.1", "status": "open|applied", "createdAt": "...",
   "base": {"version": "1.0", "contentHash": "..."},
   "expects": {"AC-login-social-3": "<sha256 of its text in the base when the change was written>"},

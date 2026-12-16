@@ -643,7 +643,7 @@ func (e *env) changeCmd(sub string, a []string) int {
 		if strings.Contains(slug, "--") {
 			return int(e.die("a slug cannot contain '--' (it separates the id from the slug in the branch name)"))
 		}
-		if kind != "fix" && kind != "feature" {
+		if kind != "fix" && kind != "feature" && kind != "refine" {
 			return int(e.usage())
 		}
 		if title == "" {
@@ -946,6 +946,13 @@ func (e *env) apply(id string, slugs []string) int {
 			}
 			old, _ := os.ReadFile(tf)
 			e.must(os.WriteFile(tf, append(old, add...), 0o644), "cannot write tasks.md")
+		}
+		// technical decisions a change adds (the "Technical impact" and the reasons) join the base design the same way
+		if db, _ := os.ReadFile(filepath.Join(sp, "changes", s, "design.md")); len(bytes.TrimSpace(db)) > 0 {
+			df := filepath.Join(sp, "design.md")
+			old, _ := os.ReadFile(df)
+			add := fmt.Sprintf("\n## Change: %s\n\n%s", s, bytes.TrimSpace(db))
+			e.must(os.WriteFile(df, append(bytes.TrimRight(old, "\n"), append([]byte(add), '\n')...), 0o644), "cannot write design.md")
 		}
 		cj := filepath.Join(sp, "changes", s, "change.json")
 		ps, _ := readObj(cj)

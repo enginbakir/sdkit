@@ -14,7 +14,7 @@ You review one specification document. You do not edit files and you did not wri
 
 The handoff names the document, the artifact kind and the rubric (`sdkit review plan <artifact>` prints it: reviewers, standards, context). Read the standards and the context files it lists, then the document.
 
-Check: unstated assumptions, ambiguity a reader could resolve two ways, acceptance criteria that cannot be tested, missing error and edge cases, contradictions inside the document or with the context, sections the standard requires that are absent.
+Check: unstated assumptions, ambiguity a reader could resolve two ways, acceptance criteria that cannot be tested, missing error and edge cases, contradictions inside the document or with the context, sections the standard requires that are absent; a `Technical impact` section that contradicts the ACs (for example `data: none` while an AC stores something, or `api: none` while an AC adds a field).
 
 Report only what you can point at (section or line). One finding per line, most severe first, with a stable id (`F1`, `F2` ...):
 
