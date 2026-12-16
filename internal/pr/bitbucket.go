@@ -76,10 +76,15 @@ type found struct {
 
 // auth resolves the credentials and the pullrequests base URL of the origin repository.
 func (r *Request) auth() (credentials, string, error) {
+	origin, _ := gitx.Run(r.Dir, "remote", "get-url", "origin")
+	m := reRepo.FindStringSubmatch(origin)
+	if m == nil {
+		return credentials{}, "", fail(1, "origin is not a Bitbucket URL (got host %q; expected bitbucket.org or ssh.bitbucket.org, see docs/hosts.md)", originHost(origin))
+	}
 	creds := reCreds.FindStringSubmatch(r.tokenURL())
 	token := r.env("BITBUCKET_TOKEN")
 	if token == "" && creds == nil {
-		return credentials{}, "", fail(1, "no token: the origin URL carries none; set BITBUCKET_TOKEN or PR_TOKEN_REPO (see docs/hosts.md)")
+		return credentials{}, "", fail(1, "no token: the origin URL carries none; set BITBUCKET_TOKEN (environment or the personal sdkit.local.env) or PR_TOKEN_REPO (see docs/hosts.md)")
 	}
 	if token == "" {
 		token = creds[1][strings.Index(creds[1], ":")+1:]
@@ -90,11 +95,6 @@ func (r *Request) auth() (credentials, string, error) {
 	}
 	if !strings.HasPrefix(r.env("BITBUCKET_TOKEN"), "ATCTT") && email == "" {
 		return credentials{}, "", fail(2, "set BITBUCKET_EMAIL or git config user.email (the Bitbucket account email)")
-	}
-	origin, _ := gitx.Run(r.Dir, "remote", "get-url", "origin")
-	m := reRepo.FindStringSubmatch(origin)
-	if m == nil {
-		return credentials{}, "", fail(1, "origin is not a Bitbucket URL")
 	}
 	return credentials{token, email}, r.api() + "/repositories/" + m[1] + "/pullrequests", nil
 }

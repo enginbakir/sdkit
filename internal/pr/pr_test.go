@@ -12,7 +12,7 @@ import (
 )
 
 func TestHostAndAuth(t *testing.T) {
-	for o, w := range map[string]string{"git@github.com:a/b.git": "github", "https://u:p@bitbucket.org/a/b": "bitbucket", "https://gitlab.x.io/a/b": "gitlab", "ssh://h.corp:22/a": ""} {
+	for o, w := range map[string]string{"git@github.com:a/b.git": "github", "https://u:p@bitbucket.org/a/b": "bitbucket", "https://gitlab.x.io/a/b": "gitlab", "ssh://h.corp:22/a": "", "git@ssh.bitbucket.org:ws/r.git": "bitbucket", "ssh://git@ssh.bitbucket.org/ws/r": "bitbucket", "git@bitbucket.org:ws/r": "bitbucket", "https://x@bitbucket.org/ws/r.git": "bitbucket", "git@notbitbucket.org:ws/r.git": "", "https://evil.example/bitbucket.org/ws/r": ""} {
 		if g, _ := Detect(o, "", ""); g != w {
 			t.Errorf("%s: %q", o, g)
 		}
@@ -34,6 +34,11 @@ func TestRepoSlug(t *testing.T) {
 		"https://bitbucket.org/ws/repo.git":      "ws/repo",
 		"https://u@bitbucket.org/ws/repo":        "ws/repo",
 		"git@bitbucket.org:ws/repo.git":          "ws/repo",
+		"git@ssh.bitbucket.org:ws/repo.git":      "ws/repo",
+		"git@ssh.bitbucket.org:ws/repo":          "ws/repo",
+		"ssh://git@ssh.bitbucket.org/ws/repo":    "ws/repo",
+		"https://bitbucket.org/ws/repo":          "ws/repo",
+		"git@notbitbucket.org:ws/repo.git":       "",
 		"ssh://git@bitbucket.org/ws/repo.git":    "ws/repo",
 		"ssh://git@bitbucket.org:22/ws/repo.git": "ws/repo",
 		"https://github.com/ws/repo.git":         "",

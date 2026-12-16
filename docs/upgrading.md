@@ -23,6 +23,13 @@ To see whether you are up to date: `<project-dir>/.scaffold-version` is the kit 
 
 There is no `<kit>/bin/upgrade.sh` any more: the kit is one binary and a checkout of it is not needed.
 
+## 3.1.0 -> 3.1.1: `sdkit pr` and `ssh.bitbucket.org`, token from `sdkit.local.env`
+
+No manual step. Two fixes in `sdkit pr`:
+
+- A Bitbucket `origin` on Bitbucket's SSH host (`git@ssh.bitbucket.org:<workspace>/<repo>.git`, also `ssh://` and any `*.bitbucket.org` name) was rejected with "origin is not a Bitbucket URL". It is now recognised, so `PR_HOST=auto` and the repo parsing work without an `insteadOf` workaround. The URL check now runs before the token check, so a wrong URL is no longer reported as a missing token.
+- `BITBUCKET_TOKEN` and `BITBUCKET_EMAIL` set in the personal `sdkit.local.env` were ignored (only the environment was read). They are read now; a token in the committed `sdkit.env` is still never used. If you exported the file by hand to work around this (`set -a; . .sdkit/sdkit.local.env`), you can stop.
+
 ## 3.0.3 -> 3.1.0: generate-design lists pages, not a BPMN flow
 
 `generate-design` no longer makes a BPMN file. The designer gets `designs/<id>/pages.json` (the elements on each screen and where they lead) and `process.md` (a simple screen flow and a table per page, no system lane). The `flow-modeler` role is now `page-modeler`.

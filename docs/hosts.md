@@ -11,7 +11,7 @@ Push the branch first: every host refuses with exit 1 when `origin/<branch>` doe
 | `bitbucket` | Bitbucket REST API (built in) | Auth: `BITBUCKET_EMAIL` (else `git config user.email`) plus an app password. The password is read from the `origin` URL, or from `BITBUCKET_TOKEN`, or from another local repo named in `PR_TOKEN_REPO`. It is never printed. |
 | `github` | `gh pr create --base <dest> --head <branch> --title ... --body-file ...` | Install [`gh`](https://cli.github.com) and run `gh auth login` (or export `GH_TOKEN`). GitHub Enterprise: `gh auth login --hostname <host>`. |
 | `gitlab` | `glab mr create --source-branch <branch> --target-branch <dest> --title ... --description ... --yes` (source-branch removal follows the project setting) | Install [`glab`](https://gitlab.com/gitlab-org/cli) and run `glab auth login` (or export `GITLAB_TOKEN`). Self-managed: `glab auth login --hostname <host>`. |
-| `auto` | one of the above | Picked from the `origin` URL: `github.com` → github, `bitbucket.org` → bitbucket, any `gitlab.*` host → gitlab. For other self-hosted names set `GH_HOST` or `GITLAB_HOST`, or set `PR_HOST` explicitly. New setups get `auto`; the built-in default stays `bitbucket` for existing repos. |
+| `auto` | one of the above | Picked from the `origin` URL: `github.com` → github, `bitbucket.org` and any `*.bitbucket.org` host such as `ssh.bitbucket.org` (Bitbucket's SSH host name) → bitbucket, any `gitlab.*` host → gitlab. For other self-hosted names set `GH_HOST` or `GITLAB_HOST`, or set `PR_HOST` explicitly. New setups get `auto`; the built-in default stays `bitbucket` for existing repos. |
 
 ## CI gate
 
