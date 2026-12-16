@@ -60,6 +60,9 @@ func runTasks(args []string) int {
 			_, ok := call("SPEC_SH", "spec", "", "approved-sha", id, "--sha", sha)
 			return ok
 		},
+		Existing: func(parent string) (string, bool) {
+			return call("JIRA_SH", "jira", "", "list", parent)
+		},
 		Validate: func(text string) (string, bool) {
 			return call("JIRA_SH", "jira", text, "validate-task", "-")
 		},

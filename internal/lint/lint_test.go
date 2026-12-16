@@ -7,12 +7,14 @@ import (
 	"testing"
 )
 
+const impact = "## Technical impact\n- data: none - no schema change\n- api: additive - one new field (D1)\n- events: none\n- existing: no\n- security: none\n- rollout: none\n"
+
 // One row per mechanical mistake the LOGIN-V2 review rediscovered round after round.
 func TestRun(t *testing.T) {
 	cfg := Config{GatePrefix: "Q", MarkerWords: []string{"pending", "conditional"}, ClosedWords: []string{"closed"}, RefPrefixes: []string{"D", "R"}}
 	base := map[string]string{
 		"spec.md":                  "#### Scenario: AC-X-1\n#### Scenario: AC-X-2 (pending Q1)\n#### Scenario: AC-X-3 (withdrawn)\n#### Scenario: AC-X-4\n",
-		"prd.md":                   "| Q1 | what? | owner | AC-X-2, 4 |\n| Q2 | closed: done | - | - |\n- **R-1** rule. AC-X-1\n### D1 - decision\nSee D1 and R-1.\n",
+		"prd.md":                   "| Q1 | what? | owner | AC-X-2, 4 |\n| Q2 | closed: done | - | - |\n- **R-1** rule. AC-X-1\n### D1 - decision\nSee D1 and R-1.\n" + impact,
 		"tasks.md":                 "- [ ] 1.1 AC-X-1, 2, 4\n",
 		"business-requirements.md": "<!-- sdkit: derived view of the spec -->\n| R1 | rule | AC-X-1, 2, 4 |\n",
 	}
@@ -29,6 +31,11 @@ func TestRun(t *testing.T) {
 		{"undefined reference", "prd.md", "See D1 and R-1.", "See D7 and R-1.", "ref-undefined"},
 		{"business-requirements.md misses an AC", "business-requirements.md", "AC-X-1, 2, 4", "AC-X-1, 2", "br-coverage"},
 		{"business-requirements.md without the marker", "business-requirements.md", "sdkit: derived view", "a view", "br-marker"},
+		{"technical impact missing", "prd.md", "## Technical impact", "## Notes", "impact-missing"},
+		{"an axis is left out", "prd.md", "- events: none\n", "", "impact-axis"},
+		{"an axis is unknown", "prd.md", "- security: none", "- security: unknown", "impact-axis"},
+		{"destructive data change without a decision", "prd.md", "- data: none - no schema change", "- data: destructive - drops a column", "impact-decision"},
+		{"existing behaviour changes without naming ACs", "prd.md", "- existing: no", "- existing: yes", "impact-existing"},
 		{"gap without withdrawn", "spec.md", "#### Scenario: AC-X-4", "#### Scenario: AC-X-6", "ac-gap"},
 	}
 	for _, c := range cases {

@@ -13,7 +13,7 @@ import (
 
 func init() { cli.Register("jira", runJira) }
 
-const jiraUsage = "usage: sdkit jira validate-task|fetch|deps-ready|upsert|comment|transition|change-request|supersede ..."
+const jiraUsage = "usage: sdkit jira validate-task|fetch|deps-ready|upsert|comment|transition|change-request|supersede|list ..."
 
 func runJira(args []string) int {
 	if len(args) == 0 {
@@ -95,21 +95,23 @@ func runJira(args []string) int {
 			out = map[string]any{"key": a[0], "transitioned": a[1]}
 		}
 	case "supersede":
-		// supersede KEY... --by KEY [--yes]: without --yes it only prints what it would do
+		// supersede KEY... (--by KEY | --withdrawn) [--yes]: without --yes it only prints what it would do
 		var olds []string
-		by, yes := "", false
+		by, yes, withdrawn := "", false, false
 		for i := 0; i < len(a); i++ {
 			switch {
 			case a[i] == "--by" && i+1 < len(a):
 				by, i = a[i+1], i+1
 			case a[i] == "--yes":
 				yes = true
+			case a[i] == "--withdrawn":
+				withdrawn = true
 			default:
 				olds = append(olds, a[i])
 			}
 		}
-		if len(olds) == 0 || by == "" {
-			return usage("supersede KEY... --by KEY [--yes]")
+		if len(olds) == 0 || (by == "") == !withdrawn {
+			return usage("supersede KEY... (--by KEY | --withdrawn) [--yes]")
 		}
 		var plan []string
 		plan, err = c.Supersede(olds, by, yes)
@@ -123,6 +125,12 @@ func runJira(args []string) int {
 			}
 			out = map[string]any{"superseded": olds, "by": by}
 		}
+	case "list":
+		// list PARENT: the sdkit tasks under a parent (groups and role subtasks) as a JSON array, for `sdkit tasks replan`
+		if arg(0) == "" {
+			return usage("list PARENT")
+		}
+		out, err = c.List(a[0])
 	case "change-request":
 		if arg(0) == "" || arg(1) == "" {
 			return usage("change-request KEY JSON")

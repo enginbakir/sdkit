@@ -38,6 +38,7 @@ README.md ->
 .agents/skills/generate-tasks/SKILL.md
 .agents/skills/generate-tasks/references/change-request.md
 .agents/skills/generate-tasks/references/jira-write.md
+.agents/skills/generate-tasks/references/replan.md
 .agents/skills/generate-tasks/references/task-format.md
 .agents/skills/incident-to-rule/SKILL.md
 .agents/skills/merge-specs/SKILL.md

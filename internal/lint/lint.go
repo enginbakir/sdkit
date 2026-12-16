@@ -63,6 +63,7 @@ func Run(target string, cfg Config) ([]Problem, error) {
 	ps = append(ps, checkTasksCoverage(files, defs)...)
 	ps = append(ps, checkTaskRoles(files, target)...)
 	ps = append(ps, checkBusinessRequirements(files, defs)...)
+	ps = append(ps, checkTechnicalImpact(files, target)...)
 	if cfg.GatePrefix != "" {
 		ps = append(ps, checkGates(files, defs, cfg)...)
 	}

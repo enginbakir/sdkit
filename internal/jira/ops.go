@@ -147,7 +147,7 @@ func (c *Config) ChangeRequest(key, in string) (string, error) {
 // Supersede marks old subtasks as replaced by another: a comment on each, then the transition to JIRA_SUPERSEDED_STATUS when
 // that is set. Nothing is deleted. With !apply it only returns what it would do (a person confirms first).
 func (c *Config) Supersede(old []string, by string, apply bool) (plan []string, err error) {
-	if !reKey.MatchString(by) {
+	if by != "" && !reKey.MatchString(by) {
 		return nil, fail(2, "--by %q is not a Jira key (e.g. PROJ-123)", by)
 	}
 	for _, k := range old {
@@ -158,6 +158,9 @@ func (c *Config) Supersede(old []string, by string, apply bool) (plan []string, 
 			return nil, fail(2, "%s cannot supersede itself", k)
 		}
 		line := k + ": comment \"superseded by " + by + "\""
+		if by == "" {
+			line = k + ": comment \"withdrawn from the spec\""
+		}
 		if c.SupersededStatus != "" {
 			line += ", then move to " + c.SupersededStatus
 		}
@@ -167,7 +170,15 @@ func (c *Config) Supersede(old []string, by string, apply bool) (plan []string, 
 		return plan, nil
 	}
 	for _, k := range old {
-		if err := c.Comment(k, "Superseded by "+by+": its acceptance criteria moved there when the task plan was regrouped. Nothing was deleted."); err != nil {
+		text := "Superseded by " + by + ": its acceptance criteria moved there when the task plan was regrouped. Nothing was deleted."
+		if by == "" {
+			text = "Withdrawn: the spec no longer has the acceptance criteria of this task. Nothing was deleted."
+		}
+		if err := c.Comment(k, text); err != nil {
+			return plan, err
+		}
+		// the label keeps `sdkit tasks replan` from planning around a task that is already replaced
+		if _, err := c.do("PUT", "issue/"+k, map[string]any{"update": map[string]any{"labels": []any{map[string]any{"add": "sdkit-superseded"}}}}); err != nil {
 			return plan, err
 		}
 		if c.SupersededStatus != "" {
@@ -177,4 +188,56 @@ func (c *Config) Supersede(old []string, by string, apply bool) (plan []string, 
 		}
 	}
 	return plan, nil
+}
+
+// List is the sdkit tasks under parent: its group and plain tasks and, one level down, their role subtasks, normalised
+// (key, status, statusCategory, parent, summary). Tasks marked superseded are left out; an issue without a task block
+// is not ours and is skipped.
+func (c *Config) List(parent string) ([]Task, error) {
+	if !reKey.MatchString(parent) {
+		return nil, fail(2, "%q is not a Jira key (e.g. PROJ-123)", parent)
+	}
+	var out []Task
+	level := []string{parent}
+	for depth := 0; depth < 2 && len(level) > 0; depth++ {
+		res, err := c.SearchN("parent in ("+strings.Join(level, ",")+") AND labels = sdkit", 100)
+		if err != nil {
+			return nil, err
+		}
+		var next []string
+		issues, _ := res["issues"].([]any)
+		for _, x := range issues {
+			m, _ := x.(map[string]any)
+			key, _ := m["key"].(string)
+			if key == "" {
+				continue
+			}
+			sup := false
+			ls, _ := dig(m, "fields", "labels").([]any)
+			for _, l := range ls {
+				if l == "sdkit-superseded" {
+					sup = true
+				}
+			}
+			if sup {
+				continue
+			}
+			iss, err := c.Get(key)
+			if err != nil {
+				return nil, err
+			}
+			t, err := Normalise(iss)
+			if err != nil {
+				continue
+			}
+			t["summary"] = dig(iss, "fields", "summary")
+			out = append(out, t)
+			next = append(next, key)
+		}
+		level = next
+	}
+	if out == nil {
+		out = []Task{}
+	}
+	return out, nil
 }
